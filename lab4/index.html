@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profiles Display</title>
+    <style>
+        /* 基础样式：让页面更美观 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        /* 用户卡片样式 */
+        .user-card {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .user-card h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+        .user-info {
+            line-height: 1.8;
+            color: #555;
+        }
+        .info-section {
+            margin-bottom: 12px;
+            padding-left: 10px;
+            border-left: 3px solid #3498db;
+        }
+        .info-section h3 {
+            color: #3498db;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+        .subscription-tag {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .tag-yes {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        .tag-no {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <h1>User Profiles Catalogue</h1>
+    <!-- 用户数据将通过JS动态插入这里 -->
+    <div id="user-container"></div>
+
+    <script>
+        // 1. 获取HTML中的容器元素（用于存放用户卡片）
+        const userContainer = document.getElementById('user-container');
+
+        // 定义Mock数据作为后备方案，当fetch失败时使用
+        const mockUserData = [
+            {
+                "firstName": "Emma",
+                "lastName": "Johnson",
+                "email": "emma.johnson@example.com",
+                "dateOfBirth": "1992-05-18",
+                "address": {
+                    "street": "123 Maple Street",
+                    "city": "New York",
+                    "state": "New York",
+                    "zipCode": "10001"
+                },
+                "userPreferences": {
+                    "theme": "light",
+                    "language": "English",
+                    "notifications": true,
+                    "subscription": true
+                }
+            },
+            {
+                "firstName": "Li",
+                "lastName": "Wang",
+                "email": "li.wang@example.com",
+                "dateOfBirth": "1995-11-03",
+                "address": {
+                    "street": "456 Xingfu Road",
+                    "city": "Beijing",
+                    "state": "Beijing",
+                    "zipCode": "100000"
+                },
+                "userPreferences": {
+                    "theme": "dark",
+                    "language": "Chinese (Simplified)",
+                    "notifications": false,
+                    "subscription": true
+                }
+            },
+            {
+                "firstName": "Carlos",
+                "lastName": "Gomez",
+                "email": "carlos.gomez@example.com",
+                "dateOfBirth": "1988-09-22",
+                "address": {
+                    "street": "789 Rosa Street",
+                    "city": "Madrid",
+                    "state": "Madrid",
+                    "zipCode": "28001"
+                },
+                "userPreferences": {
+                    "theme": "light",
+                    "language": "Spanish",
+                    "notifications": true,
+                    "subscription": false
+                }
+            }
+        ];
+
+        // 尝试使用fetch API读取JSON文件
+        fetch('userProfiles.json')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch: ${response.statusText}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Using fetched data');
+                processUserData(data);
+            })
+            .catch(error => {
+                console.log('Fetch failed, using mock data:', error.message);
+                // 当fetch失败时使用mock数据
+                processUserData(mockUserData);
+                // 显示一个提示，告知用户使用的是后备数据
+                const infoBanner = document.createElement('div');
+                infoBanner.style.cssText = 'background-color: #fff3cd; color: #856404; padding: 10px; text-align: center; margin-bottom: 20px; border-radius: 4px;';
+                infoBanner.textContent = '使用本地数据展示（可能是由于跨域限制或文件访问问题）';
+                document.body.insertBefore(infoBanner, userContainer);
+            });
+
+        // 处理用户数据的函数
+        function processUserData(data) {
+            console.log('Data type:', Array.isArray(data) ? 'Array' : typeof data);
+            
+            // 确保数据是数组
+            let users = Array.isArray(data) ? data : [];
+            
+            if (users.length === 0) {
+                userContainer.innerHTML = `<p style="color: orange; text-align: center; font-size: 1.2rem;">No user data available or invalid format.</p>`;
+                return;
+            }
+            
+            // 遍历所有用户，生成HTML内容
+            users.forEach(user => {
+                // 创建用户卡片元素
+                const userCard = document.createElement('div');
+                    userCard.className = 'user-card';
+
+                    // 拼接用户信息HTML（包含所有字段）
+                    userCard.innerHTML = `
+                        <h2>${user.firstName} ${user.lastName}</h2>
+                        <div class="user-info">
+                            <div class="info-section">
+                                <h3>Basic Information</h3>
+                                <p><strong>Email:</strong> ${user.email}</p>
+                                <p><strong>Date of Birth:</strong> ${formatDate(user.dateOfBirth)}</p>
+                            </div>
+
+                            <div class="info-section">
+                                <h3>Address</h3>
+                                <p>${user.address.street}, ${user.address.city}</p>
+                                <p>${user.address.state} ${user.address.zipCode}</p>
+                            </div>
+
+                            <div class="info-section">
+                                <h3>Preferences</h3>
+                                <p><strong>Theme:</strong> ${user.userPreferences.theme}</p>
+                                <p><strong>Language:</strong> ${user.userPreferences.language}</p>
+                                <p><strong>Notifications:</strong> ${user.userPreferences.notifications ? 'Enabled' : 'Disabled'}</p>
+                                <p>
+                                    <strong>Newsletter Subscription:</strong> 
+                                    <span class="subscription-tag ${user.userPreferences.subscription ? 'tag-yes' : 'tag-no'}">
+                                        ${user.userPreferences.subscription ? 'Subscribed' : 'Not Subscribed'}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    `;
+
+                    // 4. 将用户卡片添加到容器中
+                    userContainer.appendChild(userCard);
+                });
+            }
+
+        // 辅助函数：格式化日期（如 1992-05-18 → May 18, 1992）
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+        }
+    </script>
+</body>
+</html>

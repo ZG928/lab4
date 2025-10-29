@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>XML图书数据展示</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .book-item { border: 1px solid #eee; padding: 15px; margin: 10px 0; border-radius: 8px; }
+        .book-title { font-size: 18px; color: #2c3e50; margin: 0 0 8px 0; }
+        .book-info { color: #34495e; margin: 4px 0; }
+    </style>
+</head>
+<body>
+    <h1>图书目录（XML数据展示）</h1>
+    <div id="bookContainer"></div>
+
+    <script>
+        // 直接使用JavaScript对象存储图书数据
+        const booksData = [
+            { id: 'b001', title: 'Java编程思想', author: 'Bruce Eckel', price: '108.00' },
+            { id: 'b002', title: 'Python编程：从入门到实践', author: 'Eric Matthes', price: '79.00' },
+            { id: 'b003', title: '数据结构与算法分析（Java语言描述）', author: 'Mark Allen Weiss', price: '89.00' },
+            { id: 'b004', title: '深入理解计算机系统', author: 'Randal E. Bryant', price: '128.00' },
+            { id: 'b005', title: 'JavaScript高级程序设计', author: 'Nicholas C. Zakas', price: '99.00' }
+        ];
+        
+        // 页面加载完成后渲染图书数据
+        window.onload = function() {
+            // 获取页面容器
+            const container = document.getElementById('bookContainer');
+            
+            // 遍历所有图书数据，动态生成HTML
+            booksData.forEach(book => {
+                // 创建图书卡片
+                const bookCard = document.createElement('div');
+                bookCard.className = 'book-item';
+                bookCard.innerHTML = `
+                    <h3 class="book-title">${book.title}（ID：${book.id}）</h3>
+                    <p class="book-info"><strong>作者：</strong>${book.author}</p>
+                    <p class="book-info"><strong>价格：</strong>¥${book.price}</p>
+                `;
+                // 添加到容器
+                container.appendChild(bookCard);
+            });
+        };
+    </script>
+</body>
+</html>
